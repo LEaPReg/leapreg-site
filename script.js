@@ -73,3 +73,95 @@ style.textContent = `
     .hero .hero-actions.fade-in { animation-delay: 0.6s; }
 `;
 document.head.appendChild(style);
+
+// Figure lightbox for working-paper images
+document.addEventListener('DOMContentLoaded', () => {
+    const figs = document.querySelectorAll('.pub-fig');
+    if (!figs.length) return;
+
+    const box = document.createElement('div');
+    box.className = 'fig-lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `
+        <button type="button" class="fig-lightbox-close" aria-label="Close">&times;</button>
+        <div class="fig-lightbox-frame"><img alt=""></div>
+        <p class="fig-lightbox-caption"></p>`;
+    document.body.appendChild(box);
+
+    const frame = box.querySelector('.fig-lightbox-frame');
+    const img = frame.querySelector('img');
+    const caption = box.querySelector('.fig-lightbox-caption');
+    const closeBtn = box.querySelector('.fig-lightbox-close');
+    let opener = null;
+
+    const close = () => {
+        box.classList.remove('open');
+        document.body.style.overflow = '';
+        if (opener) opener.focus();
+    };
+
+    figs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            opener = btn;
+            frame.classList.remove('tall');
+            img.onload = () => frame.classList.toggle('tall', img.naturalHeight > img.naturalWidth * 1.2);
+            img.src = btn.dataset.full;
+            img.alt = btn.dataset.caption;
+            caption.textContent = btn.dataset.caption;
+            frame.scrollTop = 0;
+            box.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            closeBtn.focus();
+        });
+    });
+
+    closeBtn.addEventListener('click', close);
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && box.classList.contains('open')) close();
+    });
+});
+
+// Crossfading figure carousel
+document.addEventListener('DOMContentLoaded', () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('.pub-figures--carousel').forEach(box => {
+        const slides = [...box.querySelectorAll('.pub-fig')];
+        if (slides.length < 2) return;
+
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'fig-dots';
+        const dots = slides.map((_, i) => {
+            const d = document.createElement('button');
+            d.type = 'button';
+            d.className = 'fig-dot';
+            d.setAttribute('aria-label', `Show figure ${i + 1}`);
+            d.addEventListener('click', () => { show(i); restart(); });
+            dotsWrap.appendChild(d);
+            return d;
+        });
+        box.appendChild(dotsWrap);
+
+        let current = 0;
+        let timer = null;
+        const show = i => {
+            current = i;
+            slides.forEach((s, k) => s.classList.toggle('active', k === i));
+            dots.forEach((d, k) => d.classList.toggle('active', k === i));
+        };
+        const stop = () => { clearInterval(timer); timer = null; };
+        const restart = () => {
+            stop();
+            if (!reduceMotion) timer = setInterval(() => show((current + 1) % slides.length), 5000);
+        };
+
+        show(0);
+        restart();
+        box.addEventListener('mouseenter', stop);
+        box.addEventListener('mouseleave', restart);
+        box.addEventListener('focusin', stop);
+        box.addEventListener('focusout', restart);
+    });
+});

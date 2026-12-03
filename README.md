@@ -12,9 +12,7 @@ LEaPReg reconstructs the machinery of local power during the Francoist Dictators
 
 Static site — HTML, CSS, vanilla JS. Hosted on GitHub Pages.
 
-## Team
 
-Albert Falcó-Gimeno (PI) · Jaume Magre-Pont · Alex Casadevall · Mario Lozano · Pau Vall-Prat · Marta Curto-Grau · Francesc Amat
 
 ## Contact
 
